@@ -410,13 +410,19 @@ class User {
     }
 
     // Get user's 2FA secret
-    static async get2FASecret(email) {
+    // By default returns the secret only if 2FA is fully enabled (setup
+    // verified). Pass { includePending: true } to also get an unverified secret
+    // (needed by the setup/verify flow).
+    static async get2FASecret(email, { includePending = false } = {}) {
         try {
             const result = await query(
-                "SELECT totp_secret FROM user_2fa WHERE email = $1",
+                "SELECT totp_secret, enabled FROM user_2fa WHERE email = $1",
                 [email]
             );
-            return result.rows[0]?.totp_secret || null;
+            const row = result.rows[0];
+            if (!row) return null;
+            if (!includePending && !row.enabled) return null;
+            return row.totp_secret || null;
         } catch (error) {
             return null;
         }
