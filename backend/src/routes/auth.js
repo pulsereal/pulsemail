@@ -504,7 +504,7 @@ router.post("/2fa/verify", authenticateToken, async (req, res) => {
         }
 
         // Get the secret
-        const secret = await User.get2FASecret(email);
+        const secret = await User.get2FASecret(email, { includePending: true });
         if (!secret) {
             return res
                 .status(400)
